@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nature Animations</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --night: #080c14;
+  --deep: #0d1525;
+  --cloud: #1a2235;
+  --cloud2: #232f44;
+  --storm-blue: #1e3a5f;
+  --lightning: #c8e8ff;
+  --rain: #7ab3d4;
+  --heart-red: #c0392b;
+  --heart-light: #e74c3c;
+  --pulse: #ff6b6b;
+  --solar-bg: #020408;
+  --sun-gold: #f39c12;
+  --sun-glow: #e67e22;
+  --text: #e8dfc8;
+  --muted: #7a8a9a;
+  --border: rgba(255,255,255,0.07);
+  --green-leaf: #2d5a27;
+}
+
+body {
+  font-family: 'Crimson Pro', serif;
+  background: var(--night);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1.25rem 4rem;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(30,58,95,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(13,21,37,0.8) 0%, transparent 60%);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+header h1 {
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  letter-spacing: 0.12em;
+  color: var(--text);
+  margin-bottom: 0.6rem;
+  text-shadow: 0 0 40px rgba(200,232,255,0.15);
+}
+header p {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 1020px;
+}
+
+.card {
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ---- CARD THEMES ---- */
+.card-storm { background: linear-gradient(160deg, #0d1525 0%, #111c30 100%); }
+.card-heart { background: linear-gradient(160deg, #160a0a 0%, #1f0f0f 100%); }
+.card-solar { background: linear-gradient(160deg, #020408 0%, #05080f 100%); }
+
+.card-header {
+  padding: 1.4rem 1.6rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.card-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-family: 'Crimson Pro', serif;
+}
+.card-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  font-size: 1.3rem;
+  color: var(--text);
+}
+.card-sound-tag {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.status-orb {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #2a3a4a;
+  margin-top: 4px;
+  flex-shrink: 0;
+  transition: all 0.4s;
+}
+.status-orb.on-storm  { background: var(--lightning); box-shadow: 0 0 12px var(--lightning); }
+.status-orb.on-heart  { background: var(--pulse);     box-shadow: 0 0 12px var(--pulse); }
+.status-orb.on-solar  { background: var(--sun-gold);  box-shadow: 0 0 12px var(--sun-gold); }
+
+/* STAGE */
+.stage {
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  margin: 1.2rem 0;
+}
+
+/* FOOTER */
+.card-footer {
+  padding: 0.9rem 1.6rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.15); }
+.btn svg { width: 11px; height: 11px; fill: currentColor; }
+.btn-storm.on { background: rgba(200,232,255,0.12); border-color: rgba(200,232,255,0.4); color: var(--lightning); }
+.btn-heart.on { background: rgba(231,76,60,0.15);   border-color: rgba(231,76,60,0.4);   color: var(--pulse); }
+.btn-solar.on { background: rgba(243,156,18,0.12);  border-color: rgba(243,156,18,0.4);  color: var(--sun-gold); }
+
+.state-txt {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  letter-spacing: 0.05em;
+}
+
+/* Sound wave visualizer */
+.wave-vis {
+  margin-left: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.wave-vis.on { opacity: 1; }
+.wave-vis span {
+  width: 3px;
+  border-radius: 2px;
+  height: 3px;
+}
+.wave-vis.on span:nth-child(1) { animation: wv 0.5s ease-in-out infinite alternate; }
+.wave-vis.on span:nth-child(2) { animation: wv 0.7s ease-in-out infinite alternate 0.1s; }
+.wave-vis.on span:nth-child(3) { animation: wv 0.4s ease-in-out infinite alternate 0.05s; }
+.wave-vis.on span:nth-child(4) { animation: wv 0.6s ease-in-out infinite alternate 0.15s; }
+.wave-vis.on span:nth-child(5) { animation: wv 0.45s ease-in-out infinite alternate 0.08s; }
+@keyframes wv { from { height: 3px; } to { height: 18px; } }
+
+.wave-storm span { background: var(--lightning); }
+.wave-heart span { background: var(--pulse); }
+.wave-solar span { background: var(--sun-gold); }
+
+
+/* =================================================
+   CARD 1: THUNDERSTORM
+================================================= */
+.storm-scene {
+  width: 100%; height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Clouds */
+.cloud-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100px;
+}
+.cld {
+  position: absolute;
+  border-radius: 999px;
+  background: #1a2640;
+  animation: cloudDrift linear infinite;
+  animation-play-state: paused;
+}
+.cld::before, .cld::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.cld1 { width: 130px; height: 40px; top: 10px; left: -20px; animation-duration: 18s; opacity: 0.9; }
+.cld1::before { width: 70px; height: 50px; top: -22px; left: 20px; }
+.cld1::after  { width: 55px; height: 40px; top: -14px; left: 55px; }
+.cld2 { width: 160px; height: 45px; top: 5px; left: 40%; background: #1e2d45; animation-duration: 25s; animation-delay: -8s; opacity: 0.85; }
+.cld2::before { width: 80px; height: 55px; top: -26px; left: 28px; }
+.cld2::after  { width: 65px; height: 45px; top: -18px; left: 70px; }
+.cld3 { width: 120px; height: 38px; top: 18px; right: -10px; background: #152030; animation-duration: 22s; animation-delay: -14s; opacity: 0.8; }
+.cld3::before { width: 60px; height: 44px; top: -20px; left: 18px; }
+.cld3::after  { width: 50px; height: 36px; top: -12px; left: 50px; }
+@keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+
+/* Rain */
+.rain-container {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.drop {
+  position: absolute;
+  width: 1.5px;
+  background: linear-gradient(to bottom, transparent, var(--rain));
+  border-radius: 2px;
+  animation: fall linear infinite;
+  animation-play-state: paused;
+  opacity: 0.55;
+}
+@keyframes fall {
+  0%   { transform: translateY(-30px); opacity: 0; }
+  10%  { opacity: 0.55; }
+  90%  { opacity: 0.55; }
+  100% { transform: translateY(240px); opacity: 0; }
+}
+
+/* Lightning bolt */
+.lightning-wrap {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  pointer-events: none;
+}
+.bolt {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.bolt-svg {
+  width: 60px;
+  filter: drop-shadow(0 0 8px #c8e8ff) drop-shadow(0 0 20px #7ab3d4);
+}
+
+/* Ground / puddles */
+.ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 30px;
+  background: linear-gradient(to top, #0a111e, transparent);
+}
+.puddle {
+  position: absolute;
+  bottom: 6px;
+  border-radius: 50%;
+  background: rgba(122,179,212,0.08);
+  border: 1px solid rgba(122,179,212,0.12);
+}
+.puddle1 { width: 80px; height: 18px; left: 15%; }
+.puddle2 { width: 55px; height: 14px; right: 20%; }
+
+/* Ripple animation on puddles */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(122,179,212,0.25);
+  animation: rippleOut 1.8s ease-out infinite;
+  animation-play-state: paused;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+}
+.rp1 { width: 10px; height: 4px; animation-delay: 0s; }
+.rp2 { width: 10px; height: 4px; animation-delay: 0.6s; }
+.rp3 { width: 10px; height: 4px; animation-delay: 1.2s; }
+@keyframes rippleOut {
+  0%   { width: 10px; height: 4px; opacity: 0.7; }
+  100% { width: 70px; height: 20px; opacity: 0; }
+}
+
+/* Flash overlay */
+.flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(200,232,255,0.0);
+  pointer-events: none;
+  transition: background 0.05s;
+}
+
+
+/* =================================================
+   CARD 2: HEARTBEAT
+================================================= */
+.heart-scene {
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 20px;
+}
+
+/* ECG line */
+.ecg-wrap {
+  width: 100%;
+  height: 60px;
+  position: relative;
+  overflow: hidden;
+}
+.ecg-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Heart shape */
+.heart-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.heart {
+  width: 70px;
+  height: 63px;
+  position: relative;
+  animation: heartbeat 1s ease-in-out infinite;
+  animation-play-state: paused;
+  filter: drop-shadow(0 0 16px rgba(231,76,60,0.5));
+}
+.heart::before,
+.heart::after {
+  content: '';
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  background: var(--heart-light);
+  border-radius: 50% 50% 0 0;
+}
+.heart::before {
+  left: 0;
+  transform-origin: 100% 100%;
+  transform: rotate(-45deg);
+}
+.heart::after {
+  left: 35px;
+  transform-origin: 0% 100%;
+  transform: rotate(45deg);
+}
+
+@keyframes heartbeat {
+  0%   { transform: scale(1); }
+  10%  { transform: scale(1.22); }
+  20%  { transform: scale(1); }
+  30%  { transform: scale(1.14); }
+  40%  { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+/* Pulse rings */
+.pulse-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(231,76,60,0.5);
+  animation: pulseRing 1s ease-out infinite;
+  animation-play-state: paused;
+  width: 70px;
+  height: 63px;
+}
+.pr1 { animation-delay: 0s; }
+.pr2 { animation-delay: 0.3s; }
+.pr3 { animation-delay: 0.6s; }
+@keyframes pulseRing {
+  0%   { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* BPM counter */
+.bpm-display {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+}
+.bpm-num {
+  color: var(--pulse);
+  font-size: 16px;
+}
+
+/* Particles around heart */
+.heart-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hp {
+  position: absolute;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--heart-light);
+  animation: floatUp linear infinite;
+  animation-play-state: paused;
+  opacity: 0;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(1); opacity: 0.8; }
+  100% { transform: translateY(-80px) scale(0.2); opacity: 0; }
+}
+
+
+/* =================================================
+   CARD 3: SOLAR SYSTEM
+================================================= */
+.solar-scene {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Stars background */
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+@keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.8; } }
+
+/* Sun */
+.sun-wrap {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+.sun-core {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffeaa7, #f39c12 50%, #e67e22);
+  box-shadow: 0 0 20px #f39c12, 0 0 50px rgba(243,156,18,0.4), 0 0 80px rgba(230,126,34,0.2);
+  animation: sunPulse 3s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+@keyframes sunPulse {
+  from { box-shadow: 0 0 20px #f39c12, 0 0 50px rgba(243,156,18,0.4); }
+  to   { box-shadow: 0 0 30px #f39c12, 0 0 70px rgba(243,156,18,0.6), 0 0 100px rgba(230,126,34,0.3); }
+}
+
+/* Orbit rings + planets */
+.orbit {
+  position: absolute;
+  top: 50%; left: 50%;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 50%;
+  animation: spin linear infinite;
+  animation-play-state: paused;
+}
+
+.orb1 { width: 80px;  height: 80px;  margin: -40px 0 0 -40px;  animation-duration: 4s; }
+.orb2 { width: 124px; height: 124px; margin: -62px 0 0 -62px;  animation-duration: 8s; }
+.orb3 { width: 170px; height: 170px; margin: -85px 0 0 -85px;  animation-duration: 14s; }
+.orb4 { width: 210px; height: 210px; margin:-105px 0 0 -105px; animation-duration: 22s; }
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.planet {
+  position: absolute;
+  border-radius: 50%;
+  top: 0; left: 50%;
+}
+/* Mercury */
+.orb1 .planet { width: 8px;  height: 8px;  margin: -4px 0 0 -4px; background: #b0a090; box-shadow: 0 0 6px rgba(176,160,144,0.6); }
+/* Venus */
+.orb2 .planet { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #e8c88a; box-shadow: 0 0 8px rgba(232,200,138,0.6); }
+/* Earth */
+.orb3 .planet {
+  width: 13px; height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  background: radial-gradient(circle at 35% 35%, #4a90d9, #2d6a9f 40%, #2d8a4e);
+  box-shadow: 0 0 10px rgba(74,144,217,0.7);
+}
+/* Mars */
+.orb4 .planet { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #c1440e; box-shadow: 0 0 8px rgba(193,68,14,0.6); }
+
+/* Asteroid belt */
+.asteroid-belt {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 240px; height: 240px;
+  margin: -120px 0 0 -120px;
+  border-radius: 50%;
+  border: 4px dotted rgba(255,255,255,0.04);
+  animation: spin 60s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Comet */
+.comet {
+  position: absolute;
+  top: 12%; left: -10%;
+  width: 60px; height: 2px;
+  background: linear-gradient(to right, transparent, rgba(200,232,255,0.9));
+  border-radius: 2px;
+  animation: cometFly 6s linear infinite;
+  animation-play-state: paused;
+}
+.comet::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #c8e8ff;
+  box-shadow: 0 0 6px #c8e8ff;
+}
+@keyframes cometFly {
+  from { transform: translate(0, 0) rotate(20deg); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  to   { transform: translate(400px, 100px) rotate(20deg); opacity: 0; }
+}
+
+
+/* ======= RESPONSIVE ======= */
+@media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nature &amp; Cosmos</h1>
+  <p>Three forces of the universe — animated &amp; alive</p>
+</header>
+
+<div class="grid">
+
+  <!-- ===== CARD 1: THUNDERSTORM ===== -->
+  <div class="card card-storm">
+    <div class="card-header">
+      <div>
+        <div class="card-label">Scene I</div>
+        <div class="card-title">Thunderstorm</div>
+        <div class="card-sound-tag">Rain · Thunder · Lightning crack</div>
+      </div>
+      <div class="status-orb" id="orb1"></div>
+    </div>
+    <div class="stage">
+      <div class="storm-scene" id="stormScene">
+        <div class="flash-overlay" id="flashOverlay"></div>
+        <div class="cloud-layer">
+          <div class="cld cld1"></div>
+          <div class="cld cld2"></div>
+          <div class="cld cld3"></div>
+        </div>
+        <div class="rain-container" id="rainContainer"></div>
+        <div class="lightning-wrap" id="lightningWrap">
+          <svg class="bolt-svg" viewBox="0 0 40 110" fill="none" xmlns="http://www.w3.org/2000/svg" id="boltSvg" style="opacity:0">
+            <polyline points="24,0 10,52 20,52 6,110 36,40 24,40 38,0" fill="#c8e8ff" stroke="rgba(200,232,255,0.3)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="ground">
+          <div class="puddle puddle1">
+            <div class="ripple rp1"></div>
+            <div class="ripple rp2"></div>
+            <div class="ripple rp3"></div>
+          </div>
+          <div class="puddle puddle2">
+            <div class="ripple rp1"></div>
+            <div class="ripple rp2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-storm" id="btn1" onclick="toggle(1)">
+        <svg id="icon1" viewBox="0 0 16 16"><path d="M3 2l10 6-10 6z"/></svg>
+        <span id="lbl1">Play</span>
+      </button>
+      <span class="state-txt" id="stxt1">Calm</span>
+      <div class="wave-vis wave-storm" id="wv1">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CARD 2: HEARTBEAT ===== -->
+  <div class="card card-heart">
+    <div class="card-header">
+      <div>
+        <div class="card-label">Scene II</div>
+        <div class="card-title">Heartbeat</div>
+        <div class="card-sound-tag">ECG pulse · Lub-dub rhythm</div>
+      </div>
+      <div class="status-orb" id="orb2"></div>
+    </div>
+    <div class="stage">
+      <div class="heart-scene">
+        <div class="ecg-wrap">
+          <canvas class="ecg-canvas" id="ecgCanvas"></canvas>
+        </div>
+        <div class="heart-wrap">
+          <div class="pulse-ring pr1"></div>
+          <div class="pulse-ring pr2"></div>
+          <div class="pulse-ring pr3"></div>
+          <div class="heart" id="heartEl"></div>
+          <div class="heart-particles" id="heartParticles"></div>
+        </div>
+        <div class="bpm-display">BPM <span class="bpm-num" id="bpmNum">--</span></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-heart" id="btn2" onclick="toggle(2)">
+        <svg id="icon2" viewBox="0 0 16 16"><path d="M3 2l10 6-10 6z"/></svg>
+        <span id="lbl2">Play</span>
+      </button>
+      <span class="state-txt" id="stxt2">Still</span>
+      <div class="wave-vis wave-heart" id="wv2">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CARD 3: SOLAR SYSTEM ===== -->
+  <div class="card card-solar">
+    <div class="card-header">
+      <div>
+        <div class="card-label">Scene III</div>
+        <div class="card-title">Solar System</div>
+        <div class="card-sound-tag">Deep space hum · Orbital resonance</div>
+      </div>
+      <div class="status-orb" id="orb3"></div>
+    </div>
+    <div class="stage">
+      <div class="solar-scene">
+        <div class="stars" id="starsEl"></div>
+        <div class="comet" id="cometEl"></div>
+        <div class="orbit orb1"><div class="planet"></div></div>
+        <div class="orbit orb2"><div class="planet"></div></div>
+        <div class="orbit orb3"><div class="planet"></div></div>
+        <div class="orbit orb4"><div class="planet"></div></div>
+        <div class="asteroid-belt"></div>
+        <div class="sun-wrap"><div class="sun-core" id="sunCore"></div></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-solar" id="btn3" onclick="toggle(3)">
+        <svg id="icon3" viewBox="0 0 16 16"><path d="M3 2l10 6-10 6z"/></svg>
+        <span id="lbl3">Play</span>
+      </button>
+      <span class="state-txt" id="stxt3">Dormant</span>
+      <div class="wave-vis wave-solar" id="wv3">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================
+   STATE
+===================================================== */
+const PLAY_SVG = '<path d="M3 2l10 6-10 6z"/>';
+const STOP_SVG = '<path d="M3 3h4v10H3zM9 3h4v10H9z"/>';
+const active = { 1: false, 2: false, 3: false };
+const sounds = {};
+
+/* =====================================================
+   WEB AUDIO
+===================================================== */
+let actx = null;
+function getACtx() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+
+/* ---- STORM SOUND: rain noise + rumble + crack ---- */
+function startStormSound() {
+  const ac = getACtx();
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0, ac.currentTime);
+  master.gain.linearRampToValueAtTime(0.55, ac.currentTime + 2);
+  master.connect(ac.destination);
+
+  // Rain: filtered white noise
+  function makeNoise(dur) {
+    const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  // Continuous rain loop
+  const rainBuf = makeNoise(3);
+  let rainSrc = null;
+
+  function playRain() {
+    if (!active[1]) return;
+    rainSrc = ac.createBufferSource();
+    rainSrc.buffer = rainBuf;
+    rainSrc.loop = true;
+    const rainFilt = ac.createBiquadFilter();
+    rainFilt.type = 'bandpass';
+    rainFilt.frequency.value = 1200;
+    rainFilt.Q.value = 0.5;
+    const rainGain = ac.createGain();
+    rainGain.gain.value = 0.38;
+    rainSrc.connect(rainFilt);
+    rainFilt.connect(rainGain);
+    rainGain.connect(master);
+    rainSrc.start();
+  }
+  playRain();
+
+  // Thunder rumble — low frequency noise bursts
+  function thunder() {
+    if (!active[1]) return;
+    const dur = 2.5 + Math.random() * 2;
+    const buf = makeNoise(dur);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filt = ac.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.frequency.value = 80 + Math.random() * 60;
+    const env = ac.createGain();
+    const t = ac.currentTime;
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(0.7 + Math.random() * 0.3, t + 0.1);
+    env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filt); filt.connect(env); env.connect(master);
+    src.start(t); src.stop(t + dur + 0.1);
+
+    // Lightning crack (high transient)
+    const crackBuf = makeNoise(0.15);
+    const crackSrc = ac.createBufferSource();
+    crackSrc.buffer = crackBuf;
+    const cf = ac.createBiquadFilter();
+    cf.type = 'highpass'; cf.frequency.value = 2000;
+    const ce = ac.createGain();
+    ce.gain.setValueAtTime(0.9, t);
+    ce.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    crackSrc.connect(cf); cf.connect(ce); ce.connect(master);
+    crackSrc.start(t); crackSrc.stop(t + 0.18);
+
+    const next = 3000 + Math.random() * 5000;
+    if (active[1]) setTimeout(thunder, next);
+  }
+  setTimeout(thunder, 1500);
+
+  return {
+    stop() {
+      master.gain.linearRampToValueAtTime(0, ac.currentTime + 1);
+      if (rainSrc) { try { rainSrc.stop(ac.currentTime + 1.1); } catch(e){} }
+      setTimeout(() => master.disconnect(), 1300);
+    }
+  };
+}
+
+/* ---- HEARTBEAT SOUND: lub-dub ---- */
+function startHeartSound() {
+  const ac = getACtx();
+  const master = ac.createGain();
+  master.gain.value = 0.6;
+  master.connect(ac.destination);
+
+  function lubdub(t) {
+    // LUB
+    const lub = ac.createOscillator();
+    const lubG = ac.createGain();
+    lub.frequency.setValueAtTime(60, t);
+    lub.frequency.exponentialRampToValueAtTime(30, t + 0.12);
+    lubG.gain.setValueAtTime(0.8, t);
+    lubG.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    lub.connect(lubG); lubG.connect(master);
+    lub.start(t); lub.stop(t + 0.16);
+
+    // Click transient for lub
+    const click1 = ac.createOscillator();
+    const cg1 = ac.createGain();
+    click1.frequency.value = 200;
+    cg1.gain.setValueAtTime(0.5, t);
+    cg1.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    click1.connect(cg1); cg1.connect(master);
+    click1.start(t); click1.stop(t + 0.05);
+
+    // DUB (slightly later, softer)
+    const dub = ac.createOscillator();
+    const dubG = ac.createGain();
+    const t2 = t + 0.22;
+    dub.frequency.setValueAtTime(50, t2);
+    dub.frequency.exponentialRampToValueAtTime(25, t2 + 0.1);
+    dubG.gain.setValueAtTime(0.5, t2);
+    dubG.gain.exponentialRampToValueAtTime(0.001, t2 + 0.12);
+    dub.connect(dubG); dubG.connect(master);
+    dub.start(t2); dub.stop(t2 + 0.14);
+
+    const click2 = ac.createOscillator();
+    const cg2 = ac.createGain();
+    click2.frequency.value = 160;
+    cg2.gain.setValueAtTime(0.3, t2);
+    cg2.gain.exponentialRampToValueAtTime(0.001, t2 + 0.04);
+    click2.connect(cg2); cg2.connect(master);
+    click2.start(t2); click2.stop(t2 + 0.05);
+  }
+
+  let running = true;
+  let nextBeat = ac.currentTime + 0.1;
+  const bpm = 72;
+  const interval = 60 / bpm;
+
+  function scheduler() {
+    if (!running) return;
+    while (nextBeat < ac.currentTime + 0.25) {
+      lubdub(nextBeat);
+      nextBeat += interval;
+    }
+    setTimeout(scheduler, 50);
+  }
+  scheduler();
+
+  return {
+    stop() {
+      running = false;
+      master.gain.linearRampToValueAtTime(0, ac.currentTime + 0.3);
+      setTimeout(() => master.disconnect(), 400);
+    }
+  };
+}
+
+/* ---- SOLAR SOUND: deep space hum + resonance ---- */
+function startSolarSound() {
+  const ac = getACtx();
+  const master = ac.createGain();
+  master.gain.setValueAtTime(0, ac.currentTime);
+  master.gain.linearRampToValueAtTime(0.18, ac.currentTime + 2.5);
+  master.connect(ac.destination);
+
+  // Reverb
+  const conv = ac.createConvolver();
+  const rLen = ac.sampleRate * 4;
+  const rBuf = ac.createBuffer(2, rLen, ac.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = rBuf.getChannelData(c);
+    for (let i = 0; i < rLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rLen, 1.8);
+  }
+  conv.buffer = rBuf;
+  const rvb = ac.createGain(); rvb.gain.value = 0.7;
+  conv.connect(rvb); rvb.connect(master);
+
+  // Deep sub rumble
+  const sub = ac.createOscillator();
+  sub.type = 'sine'; sub.frequency.value = 28;
+  const subG = ac.createGain(); subG.gain.value = 0.25;
+  sub.connect(subG); subG.connect(master);
+  sub.start();
+
+  // Harmonic stack — orbital resonance frequencies
+  const harmonics = [55, 82.5, 110, 165, 220, 330];
+  const nodes = harmonics.map((f, i) => {
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    const lfo = ac.createOscillator();
+    const lg = ac.createGain();
+    osc.type = i < 2 ? 'sine' : 'triangle';
+    osc.frequency.value = f;
+    lfo.frequency.value = 0.03 + i * 0.018;
+    lg.gain.value = 2;
+    lfo.connect(lg); lg.connect(osc.frequency);
+    g.gain.value = 0.18 / (i + 1);
+    osc.connect(g); g.connect(master); g.connect(conv);
+    lfo.start(); osc.start();
+    return { osc, lfo };
+  });
+
+  // High shimmer
+  const shimmer = ac.createOscillator();
+  shimmer.type = 'sine'; shimmer.frequency.value = 880;
+  const shimG = ac.createGain(); shimG.gain.value = 0.02;
+  const shimLfo = ac.createOscillator();
+  shimLfo.frequency.value = 0.08;
+  const shimLg = ac.createGain(); shimLg.gain.value = 8;
+  shimLfo.connect(shimLg); shimLg.connect(shimmer.frequency);
+  shimmer.connect(shimG); shimG.connect(conv);
+  shimLfo.start(); shimmer.start();
+
+  return {
+    stop() {
+      master.gain.linearRampToValueAtTime(0, ac.currentTime + 1.8);
+      setTimeout(() => {
+        try { sub.stop(); shimmer.stop(); shimLfo.stop(); } catch(e){}
+        nodes.forEach(n => { try{n.osc.stop();n.lfo.stop();}catch(e){} });
+        master.disconnect();
+      }, 2000);
+    }
+  };
+}
+
+
+/* =====================================================
+   STORM VISUAL LOGIC
+===================================================== */
+function buildRain() {
+  const c = document.getElementById('rainContainer');
+  c.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop';
+    const h = 10 + Math.random() * 18;
+    d.style.cssText = `
+      left: ${Math.random() * 110 - 5}%;
+      top: ${Math.random() * 40}px;
+      height: ${h}px;
+      animation-duration: ${0.5 + Math.random() * 0.6}s;
+      animation-delay: ${-Math.random() * 1.2}s;
+      animation-play-state: paused;
+      opacity: ${0.3 + Math.random() * 0.4};
+    `;
+    c.appendChild(d);
+  }
+}
+buildRain();
+
+let lightningTimer = null;
+function triggerLightning() {
+  if (!active[1]) return;
+  const bolt = document.getElementById('boltSvg');
+  const flash = document.getElementById('flashOverlay');
+  const wrap = document.getElementById('lightningWrap');
+  wrap.style.left = (30 + Math.random() * 40) + '%';
+
+  bolt.style.opacity = '1';
+  flash.style.background = 'rgba(200,232,255,0.18)';
+  setTimeout(() => { bolt.style.opacity = '0'; flash.style.background = ''; }, 80);
+  setTimeout(() => {
+    if (!active[1]) return;
+    bolt.style.opacity = '0.7';
+    flash.style.background = 'rgba(200,232,255,0.1)';
+    setTimeout(() => { bolt.style.opacity = '0'; flash.style.background = ''; }, 50);
+  }, 130);
+
+  const next = 3500 + Math.random() * 6000;
+  lightningTimer = setTimeout(triggerLightning, next);
+}
+
+function setStormPlayState(play) {
+  const ps = play ? 'running' : 'paused';
+  document.querySelectorAll('.cld, .drop, .ripple').forEach(el => el.style.animationPlayState = ps);
+}
+
+/* =====================================================
+   HEART VISUAL LOGIC
+===================================================== */
+let ecgInterval = null;
+let heartParticleInterval = null;
+let ecgX = 0;
+let ecgCtx = null;
+
+function initECG() {
+  const canvas = document.getElementById('ecgCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.offsetWidth * dpr;
+  canvas.height = canvas.offsetHeight * dpr;
+  ecgCtx = canvas.getContext('2d');
+  ecgCtx.scale(dpr, dpr);
+  ecgCtx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+}
+
+const ECG_WAVE = [0,0,0,-1,-2,0,10,20,8,-15,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+let ecgPhase = 0;
+let ecgAnimId = null;
+
+function drawECG() {
+  if (!ecgCtx) return;
+  const canvas = document.getElementById('ecgCanvas');
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  const midY = H / 2;
+  const scaleY = (H / 2 - 6) / 20;
+
+  ecgCtx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  ecgCtx.strokeStyle = 'rgba(192,57,43,0.1)';
+  ecgCtx.lineWidth = 0.5;
+  for (let y = 0; y <= H; y += 10) { ecgCtx.beginPath(); ecgCtx.moveTo(0,y); ecgCtx.lineTo(W,y); ecgCtx.stroke(); }
+  for (let x = 0; x <= W; x += 20) { ecgCtx.beginPath(); ecgCtx.moveTo(x,0); ecgCtx.lineTo(x,H); ecgCtx.stroke(); }
+
+  // ECG line
+  ecgCtx.beginPath();
+  ecgCtx.strokeStyle = '#e74c3c';
+  ecgCtx.lineWidth = 1.8;
+  ecgCtx.shadowColor = 'rgba(231,76,60,0.6)';
+  ecgCtx.shadowBlur = 6;
+
+  const totalPts = Math.ceil(W);
+  for (let px = 0; px < totalPts; px++) {
+    const waveIdx = Math.floor((px + ecgPhase) % (ECG_WAVE.length * 4));
+    const sample = ECG_WAVE[Math.floor(waveIdx / 4)] || 0;
+    const y = midY - sample * scaleY;
+    if (px === 0) ecgCtx.moveTo(px, y);
+    else ecgCtx.lineTo(px, y);
+  }
+  ecgCtx.stroke();
+  ecgCtx.shadowBlur = 0;
+}
+
+function stepECG() {
+  if (!active[2]) return;
+  ecgPhase = (ecgPhase + 1.5) % (ECG_WAVE.length * 4);
+  drawECG();
+  ecgAnimId = requestAnimationFrame(stepECG);
+}
+
+function spawnHeartParticle() {
+  if (!active[2]) return;
+  const container = document.getElementById('heartParticles');
+  const p = document.createElement('div');
+  p.className = 'hp';
+  p.style.cssText = `
+    left: ${25 + Math.random() * 50}%;
+    top: ${30 + Math.random() * 40}%;
+    width: ${3 + Math.random() * 5}px;
+    height: ${3 + Math.random() * 5}px;
+    animation-duration: ${1.5 + Math.random()}s;
+    animation-delay: 0s;
+    animation-play-state: running;
+    background: hsl(${350 + Math.random()*20},80%,${55 + Math.random()*20}%);
+  `;
+  container.appendChild(p);
+  setTimeout(() => p.remove(), 2500);
+}
+
+function setHeartPlayState(play) {
+  const ps = play ? 'running' : 'paused';
+  document.querySelectorAll('.pulse-ring, #heartEl').forEach(el => el.style.animationPlayState = ps);
+  document.getElementById('bpmNum').textContent = play ? '72' : '--';
+  if (play) {
+    initECG();
+    stepECG();
+    heartParticleInterval = setInterval(spawnHeartParticle, 300);
+  } else {
+    if (ecgAnimId) cancelAnimationFrame(ecgAnimId);
+    clearInterval(heartParticleInterval);
+    document.getElementById('heartParticles').innerHTML = '';
+    if (ecgCtx) {
+      const canvas = document.getElementById('ecgCanvas');
+      ecgCtx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+    }
+  }
+}
+
+/* =====================================================
+   SOLAR VISUAL LOGIC
+===================================================== */
+function buildStars() {
+  const el = document.getElementById('starsEl');
+  el.innerHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = 0.8 + Math.random() * 2;
+    s.style.cssText = `
+      width: ${sz}px; height: ${sz}px;
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      animation-duration: ${1.5 + Math.random() * 3}s;
+      animation-delay: ${-Math.random() * 3}s;
+      animation-play-state: paused;
+    `;
+    el.appendChild(s);
+  }
+}
+buildStars();
+
+function setSolarPlayState(play) {
+  const ps = play ? 'running' : 'paused';
+  document.querySelectorAll('.orbit, .sun-core, .asteroid-belt, #cometEl').forEach(el => el.style.animationPlayState = ps);
+  document.querySelectorAll('.star').forEach(el => el.style.animationPlayState = ps);
+}
+
+
+/* =====================================================
+   MAIN TOGGLE
+===================================================== */
+const soundFns = { 1: startStormSound, 2: startHeartSound, 3: startSolarSound };
+const visualFns = {
+  1: { on: () => { setStormPlayState(true);  lightningTimer = setTimeout(triggerLightning, 1200); },
+       off: () => { setStormPlayState(false); clearTimeout(lightningTimer); } },
+  2: { on: () => setHeartPlayState(true),  off: () => setHeartPlayState(false) },
+  3: { on: () => setSolarPlayState(true),  off: () => setSolarPlayState(false) }
+};
+
+const orbClasses   = { 1: 'on-storm', 2: 'on-heart', 3: 'on-solar' };
+const offTexts     = { 1: 'Calm',     2: 'Still',    3: 'Dormant' };
+const onTexts      = { 1: 'Storming', 2: 'Beating',  3: 'Orbiting' };
+
+function toggle(n) {
+  active[n] = !active[n];
+  const on = active[n];
+
+  if (on) {
+    visualFns[n].on();
+    sounds[n] = soundFns[n]();
+  } else {
+    visualFns[n].off();
+    if (sounds[n]) { sounds[n].stop(); sounds[n] = null; }
+  }
+
+  const btn = document.getElementById('btn' + n);
+  btn.classList.toggle('on', on);
+
+  const orb = document.getElementById('orb' + n);
+  orb.classList.toggle(orbClasses[n], on);
+
+  document.getElementById('icon'  + n).innerHTML = on ? STOP_SVG : PLAY_SVG;
+  document.getElementById('lbl'   + n).textContent = on ? 'Stop' : 'Play';
+  document.getElementById('stxt'  + n).textContent = on ? onTexts[n] : offTexts[n];
+  document.getElementById('wv'    + n).classList.toggle('on', on);
+}
+
+// Init ECG canvas size on load
+window.addEventListener('load', initECG);
+window.addEventListener('resize', initECG);
+</script>
+</body>
+</html>

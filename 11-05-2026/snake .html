@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>HEX SNAKE — Ball Hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07050f;--bg2:#0d0a1a;--bg3:#13102a;--card:#1e1a35;
+  --border:rgba(255,255,255,0.08);
+  --cyan:#00f5ff;--pink:#ff2d78;--purple:#b44dff;
+  --yellow:#ffe600;--green:#39ff14;--red:#ff3232;
+  --muted:#6b5f8a;--text:#f0eaff;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 20% 15%,rgba(180,77,255,.13),transparent 65%),
+             radial-gradient(ellipse 50% 40% at 80% 80%,rgba(0,245,255,.09),transparent 60%)}
+
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:flex}
+
+/* LOGIN */
+#login-screen{min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+.logo{font-family:'Silkscreen',monospace;font-size:clamp(1.6rem,6vw,3.2rem);
+  letter-spacing:.08em;line-height:1.1;text-align:center;margin-bottom:.4rem}
+.logo .hx{color:var(--cyan);text-shadow:0 0 24px rgba(0,245,255,.6),0 0 60px rgba(0,245,255,.2)}
+.logo .sk{color:var(--pink);text-shadow:0 0 24px rgba(255,45,120,.6),0 0 60px rgba(255,45,120,.2)}
+.logo-sub{font-size:.62rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-bottom:2.8rem;text-align:center}
+.lcard{width:100%;max-width:370px;background:var(--card);border:1px solid var(--border);border-radius:4px;
+  padding:2rem 1.8rem;position:relative;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.lcard::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(0,245,255,.05),transparent 55%)}
+.lcard-title{font-family:'Silkscreen',monospace;font-size:.72rem;letter-spacing:.18em;color:var(--cyan);text-align:center;margin-bottom:1.5rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.38rem}
+.field input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:2px;
+  padding:.65rem .9rem;color:var(--text);font-family:'DM Mono',monospace;font-size:.9rem;outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,245,255,.12)}
+.abtn{width:100%;padding:.75rem;border:none;border-radius:2px;margin-top:.3rem;
+  background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;
+  font-family:'Silkscreen',monospace;font-size:.65rem;letter-spacing:.18em;
+  cursor:pointer;transition:opacity .18s,transform .1s;box-shadow:0 4px 20px rgba(255,45,120,.3)}
+.abtn:hover{opacity:.85}.abtn:active{transform:scale(.97)}
+.err{color:var(--pink);font-size:.68rem;text-align:center;margin-top:.55rem;min-height:1rem}
+.sw{text-align:center;margin-top:1rem;font-size:.7rem;color:var(--muted)}
+.sw span{color:var(--cyan);cursor:pointer}.sw span:hover{text-decoration:underline}
+
+/* GAME */
+#game-screen{min-height:100vh;flex-direction:column;align-items:center;padding:1rem 1rem 2rem;gap:.8rem}
+.topbar{width:100%;max-width:1020px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--card);border:1px solid var(--border);border-radius:3px;padding:.55rem 1.2rem}
+.tlogo{font-family:'Silkscreen',monospace;font-size:.68rem;color:var(--cyan);letter-spacing:.1em}
+.ptag{display:flex;align-items:center;gap:.55rem;font-size:.82rem}
+.pav{width:28px;height:28px;border-radius:2px;background:linear-gradient(135deg,var(--pink),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-family:'Silkscreen',monospace;font-size:.52rem;color:#fff}
+.lout{background:none;border:1px solid var(--border);border-radius:2px;color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:.7rem;padding:.25rem .7rem;cursor:pointer;transition:color .2s,border-color .2s}
+.lout:hover{color:var(--pink);border-color:var(--pink)}
+
+.glayout{width:100%;max-width:1020px;display:grid;grid-template-columns:210px 1fr 210px;gap:1rem;align-items:start}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:3px;padding:1rem;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.ptitle{font-family:'Silkscreen',monospace;font-size:.52rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:.85rem}
+.srow{display:flex;justify-content:space-between;align-items:center;
+  padding:.42rem .7rem;background:var(--bg3);border-radius:2px;border:1px solid var(--border);margin-bottom:.42rem}
+.slabel{font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.sval{font-family:'Silkscreen',monospace;font-size:.82rem;color:var(--cyan)}
+.sval.yw{color:var(--yellow)}.sval.gn{color:var(--green)}.sval.pk{color:var(--pink)}.sval.pu{color:var(--purple)}
+.bleg{margin-top:.85rem}
+.bleg-row{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;
+  border-bottom:1px solid var(--border);font-size:.63rem;color:var(--muted)}
+.bleg-row:last-child{border-bottom:none}
+.bdot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+.cwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+#gc{display:block;border:1px solid var(--border);border-radius:3px;
+  box-shadow:0 0 50px rgba(0,245,255,.07),0 0 100px rgba(180,77,255,.05)}
+.hint{font-size:.58rem;letter-spacing:.1em;color:var(--muted);text-align:center}
+
+.ov{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(7,5,15,.91);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;
+  border-radius:3px;backdrop-filter:blur(7px);z-index:20}
+.ov-icon{font-size:2.4rem}
+.ov-title{font-family:'Silkscreen',monospace;font-size:.95rem;color:var(--pink);text-align:center;text-shadow:0 0 20px var(--pink)}
+.ov-sub{font-size:.74rem;color:var(--muted);text-align:center;max-width:260px;line-height:1.8}
+.ov-sc{font-family:'Silkscreen',monospace;font-size:1.3rem;color:var(--yellow);text-shadow:0 0 14px var(--yellow)}
+.pbtn{margin-top:.4rem;padding:.65rem 1.8rem;background:transparent;border:1px solid var(--cyan);
+  color:var(--cyan);font-family:'Silkscreen',monospace;font-size:.6rem;letter-spacing:.14em;
+  cursor:pointer;border-radius:2px;transition:background .2s,box-shadow .2s,transform .1s;
+  box-shadow:0 0 12px rgba(0,245,255,.18)}
+.pbtn:hover{background:rgba(0,245,255,.1);box-shadow:0 0 26px rgba(0,245,255,.4)}
+.pbtn:active{transform:scale(.96)}
+
+.lb-row{display:flex;align-items:center;gap:.45rem;padding:.38rem .6rem;background:var(--bg3);
+  border-radius:2px;border:1px solid var(--border);margin-bottom:.38rem}
+.lb-row.you{border-color:rgba(0,245,255,.25);background:rgba(0,245,255,.04)}
+.lb-row.top{border-color:rgba(255,230,0,.2)}
+.rk{font-family:'Silkscreen',monospace;font-size:.58rem;min-width:20px;text-align:center;color:var(--muted)}
+.rk.g{color:var(--yellow)}.rk.s{color:#aab4c0}.rk.b{color:#cd7c2c}
+.lbname{flex:1;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbsc{font-family:'Silkscreen',monospace;font-size:.7rem;color:var(--yellow)}
+.lblen{font-size:.58rem;color:var(--muted);min-width:32px;text-align:right}
+.no-lb{text-align:center;color:var(--muted);font-size:.7rem;padding:.8rem 0}
+
+@media(max-width:750px){
+  .glayout{grid-template-columns:1fr}
+  .panel:first-child{order:2}.cwrap{order:1}.panel:last-child{order:3}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen active">
+  <div class="logo"><span class="hx">HEX</span> <span class="sk">SNAKE</span></div>
+  <div class="logo-sub">Ball Hunt · Arrow Keys · Synthwave</div>
+  <div class="lcard">
+    <div class="lcard-title" id="form-title">PLAYER LOGIN</div>
+    <div class="field"><label>Username</label>
+      <input id="u-inp" type="text" placeholder="callsign" maxlength="18" autocomplete="off"/></div>
+    <div class="field"><label>Password</label>
+      <input id="p-inp" type="password" placeholder="••••••••" autocomplete="off"/></div>
+    <div class="field" id="c-field" style="display:none"><label>Confirm</label>
+      <input id="c-inp" type="password" placeholder="••••••••" autocomplete="off"/></div>
+    <button class="abtn" id="auth-btn">ENTER</button>
+    <div class="err" id="err-msg"></div>
+    <div class="sw" id="sw-wrap">No account? <span id="sw-btn">Register</span></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+  <div class="topbar">
+    <div class="tlogo">HEX SNAKE // BALL HUNT</div>
+    <div class="ptag">
+      <div class="pav" id="pav">?</div>
+      <span id="pname">Player</span>
+    </div>
+    <button class="lout" id="lout-btn">✕ logout</button>
+  </div>
+
+  <div class="glayout">
+    <div class="panel">
+      <div class="ptitle">// stats</div>
+      <div class="srow"><span class="slabel">Score</span><span class="sval" id="h-score">0</span></div>
+      <div class="srow"><span class="slabel">Length</span><span class="sval pu" id="h-len">4</span></div>
+      <div class="srow"><span class="slabel">Caught</span><span class="sval gn" id="h-caught">0</span></div>
+      <div class="srow"><span class="slabel">Best Score</span><span class="sval yw" id="h-best">0</span></div>
+      <div class="srow"><span class="slabel">Best Length</span><span class="sval yw" id="h-blen">4</span></div>
+      <div class="srow"><span class="slabel">Games</span><span class="sval" id="h-games">0</span></div>
+      <div class="bleg">
+        <div class="ptitle" style="margin-top:.7rem">// ball rules</div>
+        <div class="bleg-row"><div class="bdot" style="background:#39ff14;box-shadow:0 0 6px #39ff14"></div>Green → +30 pts · grow</div>
+        <div class="bleg-row"><div class="bdot" style="background:#ffe600;box-shadow:0 0 6px #ffe600"></div>Yellow → +10 pts · grow</div>
+        <div class="bleg-row"><div class="bdot" style="background:#ff3232;box-shadow:0 0 6px #ff3232"></div>Red → ☠️ Game Over</div>
+        <div class="bleg-row"><div class="bdot" style="background:#b44dff;box-shadow:0 0 6px #b44dff"></div>Purple → +50 pts · grow</div>
+        <div class="bleg-row" style="color:var(--pink);padding:.3rem .5rem">⬡ Border = Game Over</div>
+      </div>
+    </div>
+
+    <div class="cwrap">
+      <canvas id="gc"></canvas>
+      <div class="ov" id="ov">
+        <div class="ov-icon">⬡</div>
+        <div class="ov-title">HEX SNAKE</div>
+        <div class="ov-sub">
+          ⬆ ⬇ ⬅ ➡ Arrow Keys to move<br><br>
+          🟢 Green = +30 pts · most points<br>
+          🟡 Yellow = +10 pts · fewer points<br>
+          🟣 Purple = +50 pts · rare bonus<br>
+          🔴 Red = ☠️ instant game over<br><br>
+          Balls wander the grid randomly<br>
+          Touch the border = Game Over
+        </div>
+        <button class="pbtn" id="play-btn">[ START ]</button>
+      </div>
+      <div class="hint">⬆ ⬇ ⬅ ➡  Arrow keys to steer · Avoid red balls &amp; border</div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">// leaderboard</div>
+      <div id="lb-list"><div class="no-lb">no scores yet</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════ STORAGE ══════════════════
+const DB={
+  users:()=>JSON.parse(localStorage.getItem('hsbh2_u')||'{}'),
+  saveUsers:u=>localStorage.setItem('hsbh2_u',JSON.stringify(u)),
+  scores:()=>JSON.parse(localStorage.getItem('hsbh2_s')||'{}'),
+  saveScores:s=>localStorage.setItem('hsbh2_s',JSON.stringify(s)),
+  sess:()=>localStorage.getItem('hsbh2_sess'),
+  setSess:u=>localStorage.setItem('hsbh2_sess',u),
+  clrSess:()=>localStorage.removeItem('hsbh2_sess'),
+  reg(u,p){const us=this.users();if(us[u])return'Username taken';us[u]=btoa(p);this.saveUsers(us);return null},
+  auth(u,p){const us=this.users();if(!us[u])return'User not found';if(us[u]!==btoa(p))return'Wrong password';return null},
+  pd(u){return this.scores()[u]||{best:0,blen:4,games:0}},
+  savePD(u,d){const s=this.scores();s[u]=d;this.saveScores(s)},
+  lb(){return Object.entries(this.scores()).map(([n,d])=>({n,best:d.best,blen:d.blen||4})).sort((a,b)=>b.best-a.best).slice(0,10)}
+};
+
+// ══════════════════ AUTH ══════════════════
+let isReg=false,curUser=null;
+const loginScr=document.getElementById('login-screen');
+const gameScr=document.getElementById('game-screen');
+
+function toggleMode(){
+  isReg=!isReg;
+  document.getElementById('err-msg').textContent='';
+  document.getElementById('form-title').textContent=isReg?'REGISTER':'PLAYER LOGIN';
+  document.getElementById('auth-btn').textContent=isReg?'CREATE':'ENTER';
+  document.getElementById('c-field').style.display=isReg?'block':'none';
+  document.getElementById('sw-wrap').innerHTML=isReg?
+    'Have account? <span id="sw-btn">Login</span>':
+    'No account? <span id="sw-btn">Register</span>';
+  document.getElementById('sw-btn').addEventListener('click',toggleMode);
+}
+document.getElementById('sw-btn').addEventListener('click',toggleMode);
+document.getElementById('auth-btn').addEventListener('click',doAuth);
+['u-inp','p-inp','c-inp'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()});
+});
+
+function doAuth(){
+  const u=document.getElementById('u-inp').value.trim();
+  const p=document.getElementById('p-inp').value;
+  const c=document.getElementById('c-inp').value;
+  const err=document.getElementById('err-msg');
+  err.textContent='';
+  if(!u||!p){err.textContent='Fill all fields';return}
+  if(u.length<2){err.textContent='Name too short';return}
+  if(isReg){
+    if(p.length<4){err.textContent='Min 4 chars';return}
+    if(p!==c){err.textContent='Passwords mismatch';return}
+    const e=DB.reg(u,p);if(e){err.textContent=e;return}
+  }else{
+    const e=DB.auth(u,p);if(e){err.textContent=e;return}
+  }
+  DB.setSess(u);enterGame(u);
+}
+
+document.getElementById('lout-btn').addEventListener('click',()=>{
+  stopGame();DB.clrSess();curUser=null;
+  gameScr.classList.remove('active');loginScr.classList.add('active');
+  ['u-inp','p-inp','c-inp'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+});
+
+function enterGame(u){
+  curUser=u;
+  document.getElementById('pname').textContent=u;
+  document.getElementById('pav').textContent=u[0].toUpperCase();
+  loginScr.classList.remove('active');
+  gameScr.classList.add('active');
+  loadHUD();renderLB();
+  showOverlay('⬡','HEX SNAKE',
+    '⬆ ⬇ ⬅ ➡ Arrow Keys<br><br>🟢 Green=+30 🟡 Yellow=+10<br>🟣 Purple=+50 🔴 Red=☠️<br><br>Balls wander · Border = Out',
+    '[ START ]');
+}
+
+// ══════════════════ HEX GRID ══════════════════
+// Square grid displayed as hexagons visually
+// Movement: 4 directions (arrow keys) mapped to hex neighbors
+// Using a flat square coordinate system underneath for simplicity
+// but rendering each cell as a hexagon
+
+const COLS=19, ROWS=13;
+const HS=20; // hex circumradius
+const HEX_W=HS*Math.sqrt(3); // pointy-top width
+const HEX_H=HS*2;            // pointy-top height
+const HEX_VERT=HEX_H*0.75;   // vertical spacing
+
+// canvas includes 1-cell border ring
+const PAD=1;
+const TOTAL_C=COLS+PAD*2, TOTAL_R=ROWS+PAD*2;
+const CW=Math.ceil(TOTAL_C*HEX_W+HEX_W*0.5)+4;
+const CH=Math.ceil(TOTAL_R*HEX_VERT+HEX_H*0.25)+4;
+
+const canvas=document.getElementById('gc');
+canvas.width=CW; canvas.height=CH;
+const ctx=canvas.getContext('2d');
+
+// pixel center of hex at grid position (col, row) in total grid
+function hexCenter(col,row){
+  const x=(col+0.5)*HEX_W + (row%2===1 ? HEX_W*0.5 : 0);
+  const y=row*HEX_VERT+HS;
+  return{x,y};
+}
+
+// Draw a pointy-top hexagon path
+function hexPath(x,y,r){
+  ctx.beginPath();
+  for(let i=0;i<6;i++){
+    const a=Math.PI/3*i - Math.PI/6;
+    i===0?ctx.moveTo(x+r*Math.cos(a),y+r*Math.sin(a))
+         :ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));
+  }
+  ctx.closePath();
+}
+
+// Convert playfield coords → canvas grid coords
+function toC(col,row){return{col:col+PAD,row:row+PAD}}
+
+// ── Arrow-key movement on hex grid (pointy-top odd-r offset) ──
+// ArrowUp   → go north (row-1, same col)
+// ArrowDown → go south (row+1, same col)  
+// ArrowLeft → go to left neighbor
+// ArrowRight→ go to right neighbor
+// For pointy-top odd-r, left/right depend on row parity
+
+function hexMove(col,row,key){
+  // parity: even row vs odd row
+  const odd=row%2===1;
+  switch(key){
+    case'ArrowUp':   return{col,row:row-1};
+    case'ArrowDown': return{col,row:row+1};
+    case'ArrowLeft': return odd?{col:col-1,row}:{col:col-1,row};
+    case'ArrowRight':return odd?{col:col+1,row}:{col:col+1,row};
+    default:return{col,row};
+  }
+}
+
+// For diagonal smoothness on hex: map all 4 arrow keys to actual hex neighbors
+// Up/Down = straight vertical (same col, row±1)
+// Left/Right = same row, col±1
+// This gives clean 4-directional movement on the hex grid
+
+function hexMoveDir(col,row,dir){
+  // dir: 0=up,1=right,2=down,3=left
+  const odd=row%2===1;
+  switch(dir){
+    case 0: return{col,row:row-1};         // up
+    case 1: return{col:col+1,row};         // right
+    case 2: return{col,row:row+1};         // down
+    case 3: return{col:col-1,row};         // left
+  }
+}
+
+// Opposite directions
+const OPP_MAP={0:2,1:3,2:0,3:1};
+
+// ══════════════════ BALL TYPES ══════════════════
+const BALL_CFG=[
+  {type:'green', color:'#39ff14',glow:'rgba(57,255,20,.8)', pts:30,weight:38},
+  {type:'yellow',color:'#ffe600',glow:'rgba(255,230,0,.8)', pts:10,weight:32},
+  {type:'red',   color:'#ff3232',glow:'rgba(255,50,50,.8)', pts:0, weight:20},
+  {type:'purple',color:'#b44dff',glow:'rgba(180,77,255,.8)',pts:50,weight:10},
+];
+const TOT_W=BALL_CFG.reduce((a,b)=>a+b.weight,0);
+
+function pickType(){
+  let r=Math.random()*TOT_W;
+  for(const b of BALL_CFG){r-=b.weight;if(r<=0)return b}
+  return BALL_CFG[0];
+}
+
+// ══════════════════ GAME STATE ══════════════════
+let snake,curDir,nextDir,balls,score,caught,pd,loopId,ballLoopId,running=false,particles=[];
+
+function loadHUD(){
+  pd=DB.pd(curUser);
+  document.getElementById('h-best').textContent=pd.best;
+  document.getElementById('h-blen').textContent=pd.blen;
+  document.getElementById('h-games').textContent=pd.games;
+  document.getElementById('h-score').textContent=0;
+  document.getElementById('h-caught').textContent=0;
+  document.getElementById('h-len').textContent=4;
+}
+
+function updateHUD(){
+  document.getElementById('h-score').textContent=score;
+  document.getElementById('h-len').textContent=snake.length;
+  document.getElementById('h-caught').textContent=caught;
+  if(score>pd.best){pd.best=score;document.getElementById('h-best').textContent=score}
+  if(snake.length>pd.blen){pd.blen=snake.length;document.getElementById('h-blen').textContent=snake.length}
+}
+
+function inBounds(col,row){return col>=0&&col<COLS&&row>=0&&row<ROWS}
+function onSnake(col,row){return snake.some(s=>s.col===col&&s.row===row)}
+function onBall(col,row){return balls.some(b=>b.col===col&&b.row===row)}
+
+function randomEmpty(){
+  const cells=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+    if(!onSnake(c,r)&&!onBall(c,r))cells.push({col:c,row:r});
+  if(!cells.length)return null;
+  return cells[Math.floor(Math.random()*cells.length)];
+}
+
+function spawnBall(){
+  const cell=randomEmpty();
+  if(!cell)return;
+  const cfg=pickType();
+  balls.push({...cell,...cfg,age:0,wanderTimer:0,wanderInterval:18+Math.floor(Math.random()*25)});
+}
+
+function initGame(){
+  const mc=Math.floor(COLS/2), mr=Math.floor(ROWS/2);
+  snake=[
+    {col:mc,row:mr},{col:mc-1,row:mr},
+    {col:mc-2,row:mr},{col:mc-3,row:mr}
+  ];
+  curDir=1; nextDir=1; // start moving right
+  balls=[];particles=[];score=0;caught=0;
+  for(let i=0;i<6;i++)spawnBall();
+  updateHUD();
+}
+
+// ══════════════════ BALL WANDERING ══════════════════
+// Each ball independently wanders: every N game ticks it moves one hex in a random valid direction
+// Balls move one at a time in sequence, each at their own pace
+
+function wanderBalls(){
+  balls.forEach(ball=>{
+    ball.age++;
+    ball.wanderTimer++;
+    if(ball.wanderTimer>=ball.wanderInterval){
+      ball.wanderTimer=0;
+      ball.wanderInterval=15+Math.floor(Math.random()*20); // randomize next interval
+
+      // pick a random direction to move
+      const dirs=[0,1,2,3];
+      // shuffle
+      for(let i=dirs.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [dirs[i],dirs[j]]=[dirs[j],dirs[i]];
+      }
+      for(const d of dirs){
+        const nb=hexMoveDir(ball.col,ball.row,d);
+        if(inBounds(nb.col,nb.row)&&!onSnake(nb.col,nb.row)&&!onBall(nb.col,nb.row)){
+          ball.col=nb.col;
+          ball.row=nb.row;
+          break;
+        }
+      }
+    }
+  });
+}
+
+// ══════════════════ DRAW ══════════════════
+function drawAll(){
+  ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle='#07050f';
+  ctx.fillRect(0,0,CW,CH);
+
+  // draw all hex cells
+  for(let r=0;r<TOTAL_R;r++){
+    for(let c=0;c<TOTAL_C;c++){
+      const{x,y}=hexCenter(c,r);
+      const isBorder=(c<PAD||c>=TOTAL_C-PAD||r<PAD||r>=TOTAL_R-PAD);
+      hexPath(x,y,HS-1);
+      if(isBorder){
+        ctx.fillStyle='rgba(255,45,120,0.09)';ctx.fill();
+        ctx.strokeStyle='rgba(255,45,120,0.4)';ctx.lineWidth=1;ctx.stroke();
+      }else{
+        ctx.strokeStyle='rgba(255,255,255,0.045)';ctx.lineWidth=0.6;ctx.stroke();
+      }
+    }
+  }
+
+  // border glow
+  ctx.save();
+  ctx.shadowColor='rgba(255,45,120,0.55)';ctx.shadowBlur=16;
+  for(let c=0;c<TOTAL_C;c++){
+    [{r:0},{r:TOTAL_R-1}].forEach(({r})=>{
+      const{x,y}=hexCenter(c,r);hexPath(x,y,HS-1);
+      ctx.strokeStyle='rgba(255,45,120,0.65)';ctx.lineWidth=1.2;ctx.stroke();
+    });
+  }
+  for(let r=1;r<TOTAL_R-1;r++){
+    [{c:0},{c:TOTAL_C-1}].forEach(({c})=>{
+      const{x,y}=hexCenter(c,r);hexPath(x,y,HS-1);
+      ctx.strokeStyle='rgba(255,45,120,0.65)';ctx.lineWidth=1.2;ctx.stroke();
+    });
+  }
+  ctx.restore();
+
+  // draw balls
+  balls.forEach(b=>{
+    const cc=toC(b.col,b.row);
+    const{x,y}=hexCenter(cc.col,cc.row);
+    const pulse=Math.sin(b.age*0.09)*1.8;
+    ctx.save();
+    ctx.shadowColor=b.glow;ctx.shadowBlur=18+pulse*3;
+    hexPath(x,y,HS-4+pulse*0.4);
+    ctx.fillStyle=b.color;ctx.globalAlpha=0.88;ctx.fill();
+    ctx.restore();
+    // shine
+    ctx.globalAlpha=0.28;ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(x-HS*0.2,y-HS*0.22,HS*0.18,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+    // label
+    ctx.fillStyle='rgba(0,0,0,0.85)';
+    ctx.font=`bold ${Math.round(HS*0.44)}px DM Mono`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(b.type==='red'?'✕':'+'+b.pts,x,y);
+  });
+
+  // particles
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life-=0.03;
+    if(p.life<=0){particles.splice(i,1);continue}
+    ctx.save();ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=6;
+    hexPath(p.x,p.y,p.size*p.life);ctx.fill();
+    ctx.restore();
+  }
+
+  // draw snake
+  snake.forEach((seg,i)=>{
+    const cc=toC(seg.col,seg.row);
+    const{x,y}=hexCenter(cc.col,cc.row);
+    const isHead=i===0;
+    const frac=1-i/snake.length;
+    ctx.save();
+    ctx.globalAlpha=Math.max(0.28,frac);
+    if(isHead){ctx.shadowColor='rgba(0,245,255,.9)';ctx.shadowBlur=20}
+    hexPath(x,y,isHead?HS-2:HS-5);
+    ctx.fillStyle=isHead?'#00f5ff':'#0077aa';
+    ctx.fill();
+    ctx.restore();
+
+    if(isHead){
+      // eyes — direction-based
+      const dirAngles=[270,0,90,180]; // up=270°, right=0°, down=90°, left=180°
+      const ang=dirAngles[curDir]*Math.PI/180;
+      const fwd={x:Math.cos(ang),y:Math.sin(ang)};
+      const perp={x:-fwd.y,y:fwd.x};
+      ctx.fillStyle='#07050f';
+      [-1,1].forEach(s=>{
+        const ex=x+fwd.x*8+perp.x*s*5;
+        const ey=y+fwd.y*8+perp.y*s*5;
+        ctx.beginPath();ctx.arc(ex,ey,2.8,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,0.55)';
+        ctx.beginPath();ctx.arc(ex-0.9,ey-0.9,1.1,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#07050f';
+      });
+    }
+  });
+}
+
+// ══════════════════ GAME STEP ══════════════════
+function step(){
+  curDir=nextDir;
+  const head=snake[0];
+  const nb=hexMoveDir(head.col,head.row,curDir);
+
+  // border = game over
+  if(!inBounds(nb.col,nb.row)){
+    gameOver('Hit the border!');return;
+  }
+
+  // self collision
+  if(onSnake(nb.col,nb.row)){
+    gameOver('Ate yourself!');return;
+  }
+
+  // ball collision
+  const bi=balls.findIndex(b=>b.col===nb.col&&b.row===nb.row);
+  if(bi>=0){
+    const ball=balls[bi];
+    if(ball.type==='red'){
+      snake.unshift({col:nb.col,row:nb.row});
+      drawAll();
+      gameOver('🔴 Red ball — Game Over!');return;
+    }
+    // collect good ball
+    score+=ball.pts;caught++;
+    // particles
+    const cc=toC(nb.col,nb.row);
+    const{x,y}=hexCenter(cc.col,cc.row);
+    for(let p=0;p<16;p++){
+      const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*3;
+      particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,color:ball.color,life:1,size:4+Math.random()*4});
+    }
+    balls.splice(bi,1);
+    snake.unshift({col:nb.col,row:nb.row}); // grow
+    spawnBall();
+    if(Math.random()<0.3)spawnBall(); // occasional extra
+    while(balls.length<5)spawnBall();
+    if(balls.length>9)balls.shift();
+  }else{
+    snake.unshift({col:nb.col,row:nb.row});
+    snake.pop();
+  }
+
+  wanderBalls(); // balls move every game tick
+  updateHUD();
+  DB.savePD(curUser,pd);
+  renderLB();
+  drawAll();
+}
+
+function stopGame(){clearInterval(loopId);running=false}
+
+function gameOver(reason){
+  stopGame();
+  pd.games++;
+  DB.savePD(curUser,pd);
+  document.getElementById('h-games').textContent=pd.games;
+  renderLB();
+  showOverlay('💀','TERMINATED',
+    `${reason}<br><br>Score: <strong style="color:var(--yellow)">${score}</strong><br>Length: ${snake.length} · Caught: ${caught}`,
+    '[ RETRY ]',true);
+  drawAll();
+}
+
+function startGame(){
+  stopGame();
+  initGame();drawAll();
+  document.getElementById('ov').style.display='none';
+  running=true;
+  loopId=setInterval(step,150);
+}
+
+function showOverlay(icon,title,sub,btn,over=false){
+  const ov=document.getElementById('ov');
+  ov.style.display='flex';
+  ov.innerHTML=`
+    <div class="ov-icon">${icon}</div>
+    <div class="ov-title">${title}</div>
+    <div class="ov-sub">${sub}</div>
+    ${over?`<div class="ov-sc">${score} pts</div>`:''}
+    <button class="pbtn" id="play-btn">${btn}</button>`;
+  document.getElementById('play-btn').addEventListener('click',startGame);
+}
+
+// ══════════════════ KEYBOARD ══════════════════
+const KEY_TO_DIR={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3};
+
+document.addEventListener('keydown',e=>{
+  if(e.key in KEY_TO_DIR){
+    e.preventDefault();
+    if(!running)return;
+    const nd=KEY_TO_DIR[e.key];
+    if(nd!==OPP_MAP[curDir])nextDir=nd;
+  }
+});
+
+// ══════════════════ LEADERBOARD ══════════════════
+function renderLB(){
+  const list=DB.lb();
+  const el=document.getElementById('lb-list');
+  if(!list.length){el.innerHTML='<div class="no-lb">no scores yet</div>';return}
+  const rkC=['g','s','b'];
+  el.innerHTML=list.map((e,i)=>{
+    const you=e.n===curUser,top=i===0;
+    const med=i===0?'★':i===1?'②':i===2?'③':`#${i+1}`;
+    return`<div class="lb-row${you?' you':''}${top?' top':''}">
+      <span class="rk ${rkC[i]||''}">${med}</span>
+      <span class="lbname">${e.n}${you?` <span style="color:var(--cyan);font-size:.58rem">(you)</span>`:''}</span>
+      <span class="lbsc">${e.best}</span>
+      <span class="lblen">⬡${e.blen}</span>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════ BOOT ══════════════════
+(function boot(){
+  ctx.fillStyle='#07050f';ctx.fillRect(0,0,CW,CH);
+  const s=DB.sess();
+  if(s&&DB.users()[s])enterGame(s);
+})();
+</script>
+</body>
+</html>
